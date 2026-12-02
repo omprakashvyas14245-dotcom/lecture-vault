@@ -6,6 +6,6 @@
 export const CONFIG = {
   supabaseUrl: "https://ssodljypuslyikxidbnc.supabase.co",
   supabaseAnonKey: "sb_publishable_cteEPZCdp6u7A-F4z9Pr9A_L711NmaS",
-  adminPasscode: "ADMIN2026",
+  adminPasscode: "SHRI123",
   appTitle: "Lecture Vault"
 };
