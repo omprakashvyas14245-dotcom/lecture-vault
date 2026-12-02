@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <title>Lecture Vault</title>
+
+  <!-- Supabase JS v2 SDK via jsDelivr CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --bg-primary: #09090b;
+      --bg-secondary: #121216;
+      --bg-card: #18181f;
+      --bg-elevated: #22222c;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #6366f1;
+      --accent-hover: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.14);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    /* ---------- Common UI ---------- */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: background 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #2b2b38;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .input, .select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      background: var(--accent-soft);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+
+    .badge-success {
+      background: var(--success-soft);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .badge-danger {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+
+    .badge-warning {
+      background: var(--warning-soft);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
+    /* ---------- Config Warning Banner ---------- */
+    .setup-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fde68a;
+      padding: 10px 16px;
+      font-size: 0.84rem;
+      text-align: center;
+    }
+
+    /* ---------- Lock Screen ---------- */
+    .lock-screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.1), transparent 40%),
+        var(--bg-primary);
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .lock-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: #a5b4fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .lock-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      user-select: none;
+    }
+
+    .lock-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .error-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      font-size: 0.85rem;
+      font-weight: 500;
+    }
+
+    .device-chip {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* ---------- Main App Shell ---------- */
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 9, 11, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pass-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* ---------- Search & Filters ---------- */
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      padding-left: 42px;
+    }
+
+    .chips-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .chips-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .chip-subtle {
+      background: var(--bg-secondary);
+      font-size: 0.78rem;
+      min-height: 32px;
+      padding: 5px 12px;
+    }
+
+    .chip-subtle.active {
+      background: var(--accent-soft);
+      border-color: rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+    }
+
+    .feed-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* ---------- Lecture Grid ---------- */
+    .lecture-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .lecture-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .lecture-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .lecture-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-date {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .card-chapter {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 52px 20px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+    }
+
+    /* ---------- Fullscreen Video Modal (Watermark-Free) ---------- */
+    .video-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #000000;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .video-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(9, 9, 11, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 4;
+    }
+
+    .video-modal-meta {
+      min-width: 0;
+    }
+
+    .video-modal-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .video-modal-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .player-stage {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .player-stage video {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .player-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #000;
+    }
+
+    /* Covers Google Drive pop-out button corner */
+    .drive-popout-shield {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 72px;
+      height: 64px;
+      z-index: 5;
+      background: transparent;
+    }
+
+    .video-tap-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+    }
+
+    .video-spinner {
+      position: absolute;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      border: 3px solid rgba(255, 255, 255, 0.18);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .custom-controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 6;
+      padding: 28px 14px calc(14px + env(safe-area-inset-bottom));
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.6) 60%, transparent 100%);
+      transition: opacity 0.22s ease;
+    }
+
+    .custom-controls.controls-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .time-text {
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+      color: #e4e4e7;
+      min-width: 82px;
+      text-align: center;
+    }
+
+    .scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .scrubber::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border: 0;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      min-width: 42px;
+      min-height: 40px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .ctrl-btn-play {
+      background: var(--accent);
+      min-width: 48px;
+    }
+
+    .ctrl-btn-play:hover {
+      background: var(--accent-hover);
+    }
+
+    .drive-fallback-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: #111116;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* ---------- Admin Modal ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .admin-modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 92dvh;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px 20px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    @media (min-width: 640px) {
+      .admin-modal {
+        border-radius: 20px;
+      }
+    }
+
+    .admin-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-secondary);
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-height: 40px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: #c7d2fe;
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    .admin-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .admin-section-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .admin-item {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .admin-item {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .admin-item-info {
+      min-width: 0;
+    }
+
+    .admin-item-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 3px;
+      word-break: break-word;
+    }
+
+    .admin-item-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .admin-item-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      z-index: 200;
+      background: #27272a;
+      color: #ffffff;
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Supabase Placeholder Key Warning -->
+  <div id="setupBanner" class="setup-banner hidden">
+    Supabase key is not configured yet. Update <strong>config.js</strong> with your <code>supabaseAnonKey</code>.
+  </div>
+
+  <!-- 1. VIP PASS + SINGLE-DEVICE LOCK SCREEN -->
+  <section id="lockScreen" class="lock-screen">
+    <div class="lock-card">
+      <div class="lock-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 id="lockTitle" class="lock-title">Lecture Vault</h1>
+      <p id="lockSubtitle" class="lock-subtitle">Enter your personal VIP Pass to unlock private lectures on this device.</p>
+
+      <form id="vipForm">
+        <div class="form-group">
+          <label class="form-label" for="vipInput">VIP Pass Code</label>
+          <input
+            id="vipInput"
+            class="input mono"
+            type="text"
+            placeholder="e.g. A7K9P2M4"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            required
+          />
+        </div>
+        <button id="vipSubmitBtn" type="submit" class="btn btn-primary" style="width: 100%;">
+          Unlock Lectures
+        </button>
+        <div id="vipError" class="error-box hidden"></div>
+      </form>
+
+      <div class="device-chip">
+        <span>Device Lock Active</span>
+        <span id="deviceIdPreview" class="mono">ID: ...</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MAIN APP SHELL & LIVE LECTURE FEED -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <!-- Tapping the header title 5 times opens the hidden Admin Dashboard -->
+        <div id="headerBrand" class="brand" title="Lecture Vault">
+          <div class="brand-dot">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="6 4 20 12 6 20 6 4"></polygon>
+            </svg>
+          </div>
+          <span id="headerTitleText" class="brand-title">Lecture Vault</span>
+        </div>
+
+        <div class="header-actions">
+          <span id="activePassBadge" class="pass-pill">PASS</span>
+          <button id="logoutBtn" class="btn btn-secondary btn-sm" type="button">Switch Pass</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <div class="controls-bar">
+        <div class="search-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="searchInput"
+            class="input search-input"
+            type="search"
+            placeholder="Search lecture title, chapter, or subject..."
+          />
+        </div>
+
+        <!-- Subject Filter Chips -->
+        <div id="subjectChips" class="chips-scroll"></div>
+
+        <!-- Dynamic Chapter Tags -->
+        <div id="chapterChips" class="chips-scroll hidden"></div>
+      </div>
+
+      <div class="feed-meta">
+        <span id="lectureCount">Loading lectures...</span>
+        <span>Live Sync Enabled</span>
+      </div>
+
+      <div id="lectureGrid" class="lecture-grid"></div>
+    </main>
+  </div>
+
+  <!-- 3. WATERMARK-FREE CUSTOM VIDEO PLAYER MODAL -->
+  <div id="videoModal" class="video-modal hidden" oncontextmenu="return false;">
+    <div class="video-modal-header">
+      <div class="video-modal-meta">
+        <div id="playerTitle" class="video-modal-title">Lecture</div>
+        <div id="playerSub" class="video-modal-sub">Subject • Chapter</div>
+      </div>
+      <div class="controls-group">
+        <button id="modalFullscreenBtn" class="btn btn-secondary btn-sm" type="button">Fullscreen</button>
+        <button id="closeVideoBtn" class="btn btn-secondary btn-sm" type="button">Close</button>
+      </div>
+    </div>
+
+    <div id="playerStage" class="player-stage" oncontextmenu="return false;">
+      <!-- HTML5 Custom Video Element -->
+      <video
+        id="lectureVideo"
+        class="hidden"
+        playsinline
+        preload="metadata"
+        controlsList="nodownload noremoteplayback"
+        disablePictureInPicture
+        oncontextmenu="return false;"
+      ></video>
+
+      <!-- Google Drive Clean Embedded Fallback -->
+      <iframe
+        id="driveIframe"
+        class="hidden"
+        allow="autoplay; fullscreen"
+        allowfullscreen
+        referrerpolicy="no-referrer"
+      ></iframe>
+      <div id="driveShield" class="drive-popout-shield hidden" title=""></div>
+
+      <div id="videoSpinner" class="video-spinner hidden"></div>
+      <div id="videoTapLayer" class="video-tap-layer hidden"></div>
+
+      <!-- Custom HTMLMediaElement Controls -->
+      <div id="customControls" class="custom-controls hidden">
+        <div class="scrubber-row">
+          <span id="currentTimeText" class="time-text">0:00</span>
+          <input id="seekSlider" class="scrubber" type="range" min="0" max="1000" value="0" step="1" />
+          <span id="durationText" class="time-text">0:00</span>
+        </div>
+
+        <div class="controls-row">
+          <div class="controls-group">
+            <button id="rew10Btn" class="ctrl-btn" type="button" aria-label="Rewind 10 seconds">-10s</button>
+            <button id="playPauseBtn" class="ctrl-btn ctrl-btn-play" type="button" aria-label="Play or Pause">Play</button>
+            <button id="fwd10Btn" class="ctrl-btn" type="button" aria-label="Forward 10 seconds">+10s</button>
+          </div>
+
+          <div class="controls-group">
+            <button id="speedBtn" class="ctrl-btn" type="button">1x</button>
+            <button id="fsBtn" class="ctrl-btn" type="button" aria-label="Toggle Fullscreen">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="driveFallbackBar" class="drive-fallback-bar hidden">
+      <span id="driveModeLabel">Playing via embedded player</span>
+      <button id="toggleDriveModeBtn" class="btn btn-secondary btn-sm" type="button">Try Direct Stream</button>
+    </div>
+  </div>
+
+  <!-- 4. HIDDEN ADMIN DASHBOARD MODAL -->
+  <div id="adminModalBackdrop" class="modal-backdrop hidden">
+    <div class="admin-modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <div class="admin-header">
+        <div>
+          <h2 id="adminModalTitle" style="font-size: 1.08rem; font-weight: 700;">Admin Dashboard</h2>
+          <p style="font-size: 0.78rem; color: var(--text-secondary);">Manage live lectures &amp; single-device VIP passes</p>
+        </div>
+        <button id="closeAdminBtn" class="btn btn-secondary btn-sm" type="button">Close</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button id="tabLecturesBtn" class="tab-btn active" type="button">Add Lecture</button>
+        <button id="tabPassesBtn" class="tab-btn" type="button">VIP Passes</button>
+      </div>
+
+      <div class="admin-body">
+        <!-- TAB 1: ADD & MANAGE LECTURES -->
+        <div id="adminTabLectures">
+          <form id="addLectureForm" style="margin-bottom: 22px;">
+            <div class="admin-section-title">Publish New Lecture</div>
+            <div class="form-group">
+              <label class="form-label" for="lecTitleInput">Lecture Title</label>
+              <input id="lecTitleInput" class="input" type="text" placeholder="e.g. Accounting Standards - Part 1" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="lecSubjectSelect">Subject</label>
+              <select id="lecSubjectSelect" class="select">
+                <option value="Accounts">Accounts</option>
+                <option value="Law">Law</option>
+                <option value="Maths">Maths</option>
+                <option value="Economics">Economics</option>
+                <option value="__custom__">Other (Custom)...</option>
+              </select>
+            </div>
+
+            <div id="customSubjectGroup" class="form-group hidden">
+              <label class="form-label" for="lecCustomSubjectInput">Custom Subject Name</label>
+              <input id="lecCustomSubjectInput" class="input" type="text" placeholder="e.g. Taxation" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="lecChapterInput">Chapter</label>
+              <input id="lecChapterInput" class="input" type="text" placeholder="e.g. Chapter 2: Partnership" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="lecUrlInput">Video URL (.mp4 or Google Drive link)</label>
+              <input id="lecUrlInput" class="input" type="url" placeholder="https://...mp4 or https://drive.google.com/file/d/.../view" required />
+            </div>
+
+            <button id="publishLectureBtn" type="submit" class="btn btn-primary" style="width: 100%;">
+              Publish Lecture Immediately
+            </button>
+          </form>
+
+          <div>
+            <div class="admin-section-title">Existing Lectures (<span id="adminLectureCount">0</span>)</div>
+            <div id="adminLectureList" class="admin-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: VIP PASSES -->
+        <div id="adminTabPasses" class="hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;">
+            <div>
+              <div class="admin-section-title" style="margin-bottom: 2px;">Generate New Pass</div>
+              <p style="font-size: 0.8rem; color: var(--text-secondary);">8-character single-device pass</p>
+            </div>
+            <button id="generatePassBtn" class="btn btn-primary" type="button">+ Generate VIP Pass</button>
+          </div>
+
+          <div class="admin-section-title">All VIP Passes (<span id="adminPassCount">0</span>)</div>
+          <div id="adminPassList" class="admin-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Application Module Script -->
+  <script type="module">
+    import { CONFIG } from "./config.js";
+
+    // =========================================================
+    // 1. INITIALIZATION & CONSTANTS
+    // =========================================================
+    const STORAGE_VIP_KEY = "lv_vip_code";
+    const STORAGE_DEVICE_KEY = "lv_device_id";
+    const DEFAULT_SUBJECTS = ["All", "Accounts", "Law", "Maths", "Economics"];
+    const PLAYBACK_SPEEDS = [1, 1.25, 1.5, 2];
+
+    document.title = CONFIG.appTitle || "Lecture Vault";
+    document.getElementById("lockTitle").textContent = CONFIG.appTitle || "Lecture Vault";
+    document.getElementById("headerTitleText").textContent = CONFIG.appTitle || "Lecture Vault";
+    document.getElementById("headerBrand").title = CONFIG.appTitle || "Lecture Vault";
+
+    const isPlaceholderConfig =
+      !CONFIG.supabaseUrl ||
+      !CONFIG.supabaseAnonKey ||
+      CONFIG.supabaseAnonKey.includes("YOUR_");
+
+    if (isPlaceholderConfig) {
+      document.getElementById("setupBanner").classList.remove("hidden");
+    }
+
+    // Initialize Supabase Client via global UMD `supabase`
+    const sb = supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey);
+
+    // =========================================================
+    // 2. DEVICE ID & STATE
+    // =========================================================
+    function generateUUID() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      // Fallback for non-HTTPS local LAN testing
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+        const r = (Math.random() * 16) | 0;
+        const v = c === "x" ? r : (r & 0x3) | 0x8;
+        return v.toString(16);
+      });
+    }
+
+    function getOrCreateDeviceId() {
+      let id = localStorage.getItem(STORAGE_DEVICE_KEY);
+      if (!id) {
+        id = generateUUID();
+        localStorage.setItem(STORAGE_DEVICE_KEY, id);
+      }
+      return id;
+    }
+
+    const deviceId = getOrCreateDeviceId();
+    document.getElementById("deviceIdPreview").textContent = `ID: ${deviceId.slice(0, 8)}...`;
+
+    const state = {
+      vipCode: localStorage.getItem(STORAGE_VIP_KEY) || "",
+      lectures: [],
+      passes: [],
+      selectedSubject: "All",
+      selectedChapter: "All",
+      searchQuery: "",
+      lecturesChannel: null,
+      passesChannel: null,
+      activePassChannel: null,
+      currentSpeedIdx: 0,
+      controlsHideTimer: null,
+      activeLecture: null,
+      driveFileId: null,
+      driveMode: "iframe" // "iframe" | "direct"
+    };
+
+    // =========================================================
+    // 3. DOM REFERENCES
+    // =========================================================
+    const lockScreen = document.getElementById("lockScreen");
+    const appShell = document.getElementById("appShell");
+    const vipForm = document.getElementById("vipForm");
+    const vipInput = document.getElementById("vipInput");
+    const vipSubmitBtn = document.getElementById("vipSubmitBtn");
+    const vipError = document.getElementById("vipError");
+    const lockSubtitle = document.getElementById("lockSubtitle");
+
+    const headerBrand = document.getElementById("headerBrand");
+    const activePassBadge = document.getElementById("activePassBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const searchInput = document.getElementById("searchInput");
+    const subjectChips = document.getElementById("subjectChips");
+    const chapterChips = document.getElementById("chapterChips");
+    const lectureCount = document.getElementById("lectureCount");
+    const lectureGrid = document.getElementById("lectureGrid");
+
+    // Video Player Elements
+    const videoModal = document.getElementById("videoModal");
+    const playerTitle = document.getElementById("playerTitle");
+    const playerSub = document.getElementById("playerSub");
+    const playerStage = document.getElementById("playerStage");
+    const lectureVideo = document.getElementById("lectureVideo");
+    const driveIframe = document.getElementById("driveIframe");
+    const driveShield = document.getElementById("driveShield");
+    const videoSpinner = document.getElementById("videoSpinner");
+    const videoTapLayer = document.getElementById("videoTapLayer");
+    const customControls = document.getElementById("customControls");
+    const seekSlider = document.getElementById("seekSlider");
+    const currentTimeText = document.getElementById("currentTimeText");
+    const durationText = document.getElementById("durationText");
+    const rew10Btn = document.getElementById("rew10Btn");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const fwd10Btn = document.getElementById("fwd10Btn");
+    const speedBtn = document.getElementById("speedBtn");
+    const fsBtn = document.getElementById("fsBtn");
+    const modalFullscreenBtn = document.getElementById("modalFullscreenBtn");
+    const closeVideoBtn = document.getElementById("closeVideoBtn");
+    const driveFallbackBar = document.getElementById("driveFallbackBar");
+    const driveModeLabel = document.getElementById("driveModeLabel");
+    const toggleDriveModeBtn = document.getElementById("toggleDriveModeBtn");
+
+    // Admin Elements
+    const adminModalBackdrop = document.getElementById("adminModalBackdrop");
+    const closeAdminBtn = document.getElementById("closeAdminBtn");
+    const tabLecturesBtn = document.getElementById("tabLecturesBtn");
+    const tabPassesBtn = document.getElementById("tabPassesBtn");
+    const adminTabLectures = document.getElementById("adminTabLectures");
+    const adminTabPasses = document.getElementById("adminTabPasses");
+    const addLectureForm = document.getElementById("addLectureForm");
+    const lecTitleInput = document.getElementById("lecTitleInput");
+    const lecSubjectSelect = document.getElementById("lecSubjectSelect");
+    const customSubjectGroup = document.getElementById("customSubjectGroup");
+    const lecCustomSubjectInput = document.getElementById("lecCustomSubjectInput");
+    const lecChapterInput = document.getElementById("lecChapterInput");
+    const lecUrlInput = document.getElementById("lecUrlInput");
+    const publishLectureBtn = document.getElementById("publishLectureBtn");
+    const adminLectureCount = document.getElementById("adminLectureCount");
+    const adminLectureList = document.getElementById("adminLectureList");
+    const generatePassBtn = document.getElementById("generatePassBtn");
+    const adminPassCount = document.getElementById("adminPassCount");
+    const adminPassList = document.getElementById("adminPassList");
+    const toastEl = document.getElementById("toast");
+
+    // =========================================================
+    // 4. HELPERS
+    // =========================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showVipError(message) {
+      if (!message) {
+        vipError.classList.add("hidden");
+        vipError.textContent = "";
+      } else {
+        vipError.textContent = message;
+        vipError.classList.remove("hidden");
+      }
+    }
+
+    function formatDate(ts) {
+      if (!ts) return "Just now";
+      try {
+        const d = new Date(ts);
+        return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+      } catch {
+        return "Recent";
+      }
+    }
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+      const hrs = Math.floor(seconds / 3600);
+      const mins = Math.floor((seconds % 3600) / 60);
+      const secs = Math.floor(seconds % 60);
+      if (hrs > 0) {
+        return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+      return `${mins}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function extractGoogleDriveId(url) {
+      if (!url || !url.includes("drive.google.com")) return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/
+      ];
+      for (const regex of patterns) {
+        const match = url.match(regex);
+        if (match && match[1]) return match[1];
+      }
+      return null;
+    }
+
+    // =========================================================
+    // 5. VIP PASS & SINGLE-DEVICE AUTHENTICATION (SUPABASE)
+    // =========================================================
+    async function verifyAndBindPass(rawCode, { isAutoCheck = false } = {}) {
+      const code = rawCode.trim().toUpperCase();
+      if (!code) return false;
+
+      if (!isAutoCheck) {
+        vipSubmitBtn.disabled = true;
+        vipSubmitBtn.textContent = "Verifying...";
+        showVipError("");
+      }
+
+      try {
+        const { data, error } = await sb
+          .from("vip_passes")
+          .select("code, active, bound_device_id")
+          .eq("code", code)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (!data) {
+          throw new Error("Invalid VIP Pass code. Please check and try again.");
+        }
+
+        if (data.active !== true) {
+          throw new Error("This VIP Pass has been revoked or deactivated.");
+        }
+
+        if (!data.bound_device_id) {
+          // Permanently bind pass to this device
+          const { error: updateErr } = await sb
+            .from("vip_passes")
+            .update({ bound_device_id: deviceId })
+            .eq("code", code);
+
+          if (updateErr) throw updateErr;
+        } else if (data.bound_device_id !== deviceId) {
+          throw new Error("This VIP Pass is already registered on another device.");
+        }
+
+        // Validated!
+        state.vipCode = code;
+        localStorage.setItem(STORAGE_VIP_KEY, code);
+        enterApp();
+        return true;
+      } catch (err) {
+        if (isAutoCheck) {
+          localStorage.removeItem(STORAGE_VIP_KEY);
+          state.vipCode = "";
+          exitToLockScreen(err.message);
+        } else {
+          showVipError(err.message || "Unable to verify VIP Pass.");
+        }
+        return false;
+      } finally {
+        vipSubmitBtn.disabled = false;
+        vipSubmitBtn.textContent = "Unlock Lectures";
+      }
+    }
+
+    function enterApp() {
+      lockScreen.classList.add("hidden");
+      appShell.classList.remove("hidden");
+      activePassBadge.textContent = state.vipCode;
+      startLecturesListener();
+      startActivePassWatcher();
+    }
+
+    function exitToLockScreen(errorMessage = "") {
+      if (state.lecturesChannel) {
+        sb.removeChannel(state.lecturesChannel);
+        state.lecturesChannel = null;
+      }
+      if (state.activePassChannel) {
+        sb.removeChannel(state.activePassChannel);
+        state.activePassChannel = null;
+      }
+      closeVideoModal();
+      appShell.classList.add("hidden");
+      lockScreen.classList.remove("hidden");
+      lockSubtitle.textContent = "Enter your personal VIP Pass to unlock private lectures on this device.";
+      showVipError(errorMessage);
+    }
+
+    function startActivePassWatcher() {
+      if (state.activePassChannel) {
+        sb.removeChannel(state.activePassChannel);
+        state.activePassChannel = null;
+      }
+      if (!state.vipCode) return;
+
+      const watchedCode = state.vipCode;
+      state.activePassChannel = sb
+        .channel(`vip-pass-watch-${watchedCode}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "vip_passes",
+            filter: `code=eq.${watchedCode}`
+          },
+          async (payload) => {
+            if (payload.eventType === "DELETE") {
+              localStorage.removeItem(STORAGE_VIP_KEY);
+              state.vipCode = "";
+              exitToLockScreen("Your VIP Pass no longer exists.");
+              return;
+            }
+            const data = payload.new;
+            if (!data || data.active !== true) {
+              localStorage.removeItem(STORAGE_VIP_KEY);
+              state.vipCode = "";
+              exitToLockScreen("This VIP Pass has been deactivated by admin.");
+              return;
+            }
+            if (data.bound_device_id && data.bound_device_id !== deviceId) {
+              localStorage.removeItem(STORAGE_VIP_KEY);
+              state.vipCode = "";
+              exitToLockScreen("This VIP Pass is already registered on another device.");
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    vipForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const raw = vipInput.value.trim();
+      if (!raw) return;
+
+      // Hidden Admin Trigger via VIP Pass Input
+      if (raw === CONFIG.adminPasscode) {
+        vipInput.value = "";
+        showVipError("");
+        openAdminModal();
+        return;
+      }
+
+      await verifyAndBindPass(raw, { isAutoCheck: false });
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_VIP_KEY);
+      state.vipCode = "";
+      vipInput.value = "";
+      exitToLockScreen();
+    });
+
+    // Startup verification every time app opens
+    (async function boot() {
+      if (state.vipCode) {
+        vipInput.value = state.vipCode;
+        lockSubtitle.textContent = "Verifying your VIP Pass & device registration...";
+        vipSubmitBtn.disabled = true;
+        vipSubmitBtn.textContent = "Verifying...";
+        await verifyAndBindPass(state.vipCode, { isAutoCheck: true });
+        vipSubmitBtn.disabled = false;
+        vipSubmitBtn.textContent = "Unlock Lectures";
+      }
+    })();
+
+    // =========================================================
+    // 6. LIVE LECTURE FEED & FILTERING (SUPABASE)
+    // =========================================================
+    async function fetchLectures() {
+      const { data, error } = await sb
+        .from("lectures")
+        .select("id, title, subject, chapter, video_url, created_at")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        console.error("Lectures fetch error:", error);
+        lectureCount.textContent = "Unable to load lectures (check Supabase config/RLS)";
+        return;
+      }
+
+      state.lectures = data || [];
+      renderFilters();
+      renderLectures();
+      if (!adminModalBackdrop.classList.contains("hidden")) {
+        renderAdminLectures();
+      }
+    }
+
+    function startLecturesListener() {
+      fetchLectures();
+      if (state.lecturesChannel) return;
+
+      state.lecturesChannel = sb
+        .channel("lectures-realtime-feed")
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "lectures" },
+          () => {
+            fetchLectures();
+          }
+        )
+        .subscribe();
+    }
+
+    function getSubjectsList() {
+      const set = new Set(DEFAULT_SUBJECTS);
+      state.lectures.forEach((lec) => {
+        if (lec.subject && lec.subject.trim()) set.add(lec.subject.trim());
+      });
+      return Array.from(set);
+    }
+
+    function getChaptersList() {
+      const relevant = state.lectures.filter(
+        (l) => state.selectedSubject === "All" || l.subject === state.selectedSubject
+      );
+      const set = new Set();
+      relevant.forEach((l) => {
+        if (l.chapter && l.chapter.trim()) set.add(l.chapter.trim());
+      });
+      return Array.from(set);
+    }
+
+    function renderFilters() {
+      const subjects = getSubjectsList();
+      if (!subjects.includes(state.selectedSubject)) {
+        state.selectedSubject = "All";
+      }
+
+      subjectChips.innerHTML = subjects
+        .map(
+          (subj) => `
+          <button
+            type="button"
+            class="chip ${state.selectedSubject === subj ? "active" : ""}"
+            data-subject="${escHtml(subj)}"
+          >${escHtml(subj)}</button>
+        `
+        )
+        .join("");
+
+      const chapters = getChaptersList();
+      if (chapters.length > 0) {
+        if (state.selectedChapter !== "All" && !chapters.includes(state.selectedChapter)) {
+          state.selectedChapter = "All";
+        }
+        chapterChips.classList.remove("hidden");
+        chapterChips.innerHTML = ["All", ...chapters]
+          .map(
+            (ch) => `
+            <button
+              type="button"
+              class="chip chip-subtle ${state.selectedChapter === ch ? "active" : ""}"
+              data-chapter="${escHtml(ch)}"
+            >${ch === "All" ? "All Chapters" : escHtml(ch)}</button>
+          `
+          )
+          .join("");
+      } else {
+        state.selectedChapter = "All";
+        chapterChips.classList.add("hidden");
+        chapterChips.innerHTML = "";
+      }
+    }
+
+    function renderLectures() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.lectures.filter((lec) => {
+        const matchSubject =
+          state.selectedSubject === "All" || lec.subject === state.selectedSubject;
+        const matchChapter =
+          state.selectedChapter === "All" || lec.chapter === state.selectedChapter;
+        const matchQuery =
+          !q ||
+          (lec.title || "").toLowerCase().includes(q) ||
+          (lec.subject || "").toLowerCase().includes(q) ||
+          (lec.chapter || "").toLowerCase().includes(q);
+        return matchSubject && matchChapter && matchQuery;
+      });
+
+      lectureCount.textContent = `${filtered.length} ${filtered.length === 1 ? "lecture" : "lectures"} available`;
+
+      if (filtered.length === 0) {
+        lectureGrid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            <p style="font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">No lectures found</p>
+            <p style="font-size: 0.86rem;">Try changing the subject filter or search keyword.</p>
+          </div>
+        `;
+        return;
+      }
+
+      lectureGrid.innerHTML = filtered
+        .map(
+          (lec) => `
+          <article class="lecture-card">
+            <div>
+              <div class="card-top" style="margin-bottom: 10px;">
+                <span class="badge">${escHtml(lec.subject || "General")}</span>
+                <span class="card-date">${escHtml(formatDate(lec.created_at))}</span>
+              </div>
+              <h3 class="card-title" style="margin-bottom: 8px;">${escHtml(lec.title || "Untitled Lecture")}</h3>
+              <div class="card-chapter">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+                <span>${escHtml(lec.chapter || "General")}</span>
+              </div>
+            </div>
+
+            <button class="btn btn-primary watch-btn" type="button" data-id="${escHtml(lec.id)}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              Watch Lecture
+            </button>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    subjectChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-subject]");
+      if (!btn) return;
+      state.selectedSubject = btn.dataset.subject;
+      state.selectedChapter = "All";
+      renderFilters();
+      renderLectures();
+    });
+
+    chapterChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-chapter]");
+      if (!btn) return;
+      state.selectedChapter = btn.dataset.chapter;
+      renderFilters();
+      renderLectures();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      renderLectures();
+    });
+
+    lectureGrid.addEventListener("click", (e) => {
+      const btn = e.target.closest(".watch-btn");
+      if (!btn) return;
+      const lecture = state.lectures.find((l) => String(l.id) === String(btn.dataset.id));
+      if (lecture) openVideoModal(lecture);
+    });
+
+    // =========================================================
+    // 7. CLEAN, WATERMARK-FREE CUSTOM VIDEO PLAYER
+    // =========================================================
+    function openVideoModal(lecture) {
+      state.activeLecture = lecture;
+      playerTitle.textContent = lecture.title || "Lecture";
+      playerSub.textContent = `${lecture.subject || "Subject"} • ${lecture.chapter || "Chapter"}`;
+
+      videoModal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+
+      const videoUrl = lecture.video_url || "";
+      const driveId = extractGoogleDriveId(videoUrl);
+      state.driveFileId = driveId;
+
+      if (driveId) {
+        driveFallbackBar.classList.remove("hidden");
+        loadDrivePlayer("iframe");
+      } else {
+        driveFallbackBar.classList.add("hidden");
+        loadHtml5Video(videoUrl);
+      }
+    }
+
+    function loadHtml5Video(url) {
+      driveIframe.classList.add("hidden");
+      driveShield.classList.add("hidden");
+      driveIframe.src = "about:blank";
+
+      lectureVideo.classList.remove("hidden");
+      videoTapLayer.classList.remove("hidden");
+      customControls.classList.remove("hidden");
+      customControls.classList.remove("controls-hidden");
+      videoSpinner.classList.remove("hidden");
+
+      state.currentSpeedIdx = 0;
+      speedBtn.textContent = "1x";
+      seekSlider.value = 0;
+      seekSlider.style.background = "rgba(255,255,255,0.25)";
+      currentTimeText.textContent = "0:00";
+      durationText.textContent = "0:00";
+      playPauseBtn.textContent = "Play";
+
+      lectureVideo.src = url;
+      lectureVideo.playbackRate = 1;
+      lectureVideo.load();
+      lectureVideo.play().catch(() => {
+        videoSpinner.classList.add("hidden");
+      });
+      scheduleControlsHide();
+    }
+
+    function loadDrivePlayer(mode) {
+      state.driveMode = mode;
+      const fileId = state.driveFileId;
+      if (!fileId) return;
+
+      if (mode === "direct") {
+        driveModeLabel.textContent = "Playing via direct Drive stream";
+        toggleDriveModeBtn.textContent = "Use Embedded Player";
+        loadHtml5Video(`https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`);
+      } else {
+        lectureVideo.pause();
+        lectureVideo.removeAttribute("src");
+        lectureVideo.load();
+        lectureVideo.classList.add("hidden");
+        videoTapLayer.classList.add("hidden");
+        customControls.classList.add("hidden");
+        videoSpinner.classList.add("hidden");
+
+        driveIframe.classList.remove("hidden");
+        driveShield.classList.remove("hidden");
+        driveIframe.src = `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/preview`;
+        driveModeLabel.textContent = "Playing via clean embedded Drive player";
+        toggleDriveModeBtn.textContent = "Try Direct Stream";
+      }
+    }
+
+    toggleDriveModeBtn.addEventListener("click", () => {
+      if (!state.driveFileId) return;
+      loadDrivePlayer(state.driveMode === "iframe" ? "direct" : "iframe");
+    });
+
+    function closeVideoModal() {
+      clearTimeout(state.controlsHideTimer);
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      lectureVideo.pause();
+      lectureVideo.removeAttribute("src");
+      lectureVideo.load();
+      driveIframe.src = "about:blank";
+
+      lectureVideo.classList.add("hidden");
+      driveIframe.classList.add("hidden");
+      driveShield.classList.add("hidden");
+      videoSpinner.classList.add("hidden");
+      videoModal.classList.add("hidden");
+      document.body.style.overflow = "";
+      state.activeLecture = null;
+      state.driveFileId = null;
+    }
+
+    function scheduleControlsHide() {
+      clearTimeout(state.controlsHideTimer);
+      customControls.classList.remove("controls-hidden");
+      if (!lectureVideo.paused) {
+        state.controlsHideTimer = setTimeout(() => {
+          customControls.classList.add("controls-hidden");
+        }, 3200);
+      }
+    }
+
+    function togglePlayPause() {
+      if (lectureVideo.paused) {
+        lectureVideo.play().catch(() => {});
+      } else {
+        lectureVideo.pause();
+      }
+      scheduleControlsHide();
+    }
+
+    function seekBy(delta) {
+      if (!Number.isFinite(lectureVideo.duration)) return;
+      lectureVideo.currentTime = Math.max(
+        0,
+        Math.min(lectureVideo.duration, lectureVideo.currentTime + delta)
+      );
+      scheduleControlsHide();
+    }
+
+    function toggleFullscreen() {
+      const target = playerStage;
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      } else if (target.requestFullscreen) {
+        target.requestFullscreen().catch(() => {
+          if (typeof lectureVideo.webkitEnterFullscreen === "function") {
+            lectureVideo.webkitEnterFullscreen();
+          }
+        });
+      } else if (typeof lectureVideo.webkitEnterFullscreen === "function") {
+        lectureVideo.webkitEnterFullscreen();
+      }
+    }
+
+    // HTMLMediaElement Event Listeners
+    lectureVideo.addEventListener("play", () => {
+      playPauseBtn.textContent = "Pause";
+      videoSpinner.classList.add("hidden");
+      scheduleControlsHide();
+    });
+
+    lectureVideo.addEventListener("pause", () => {
+      playPauseBtn.textContent = "Play";
+      clearTimeout(state.controlsHideTimer);
+      customControls.classList.remove("controls-hidden");
+    });
+
+    lectureVideo.addEventListener("waiting", () => {
+      videoSpinner.classList.remove("hidden");
+    });
+
+    lectureVideo.addEventListener("canplay", () => {
+      videoSpinner.classList.add("hidden");
+    });
+
+    lectureVideo.addEventListener("loadedmetadata", () => {
+      durationText.textContent = formatTime(lectureVideo.duration);
+    });
+
+    lectureVideo.addEventListener("timeupdate", () => {
+      if (!Number.isFinite(lectureVideo.duration) || lectureVideo.duration === 0) return;
+      const pct = Math.round((lectureVideo.currentTime / lectureVideo.duration) * 1000);
+      seekSlider.value = pct;
+      seekSlider.style.background = `linear-gradient(to right, #6366f1 ${pct / 10}%, rgba(255,255,255,0.25) ${pct / 10}%)`;
+      currentTimeText.textContent = formatTime(lectureVideo.currentTime);
+    });
+
+    lectureVideo.addEventListener("error", () => {
+      videoSpinner.classList.add("hidden");
+      if (state.driveFileId && state.driveMode === "direct") {
+        showToast("Direct stream unavailable. Switching to embedded player.");
+        loadDrivePlayer("iframe");
+      } else {
+        showToast("Video failed to load. Verify stream URL.");
+      }
+    });
+
+    seekSlider.addEventListener("input", () => {
+      if (!Number.isFinite(lectureVideo.duration)) return;
+      lectureVideo.currentTime = (Number(seekSlider.value) / 1000) * lectureVideo.duration;
+      scheduleControlsHide();
+    });
+
+    playPauseBtn.addEventListener("click", togglePlayPause);
+    rew10Btn.addEventListener("click", () => seekBy(-10));
+    fwd10Btn.addEventListener("click", () => seekBy(10));
+
+    speedBtn.addEventListener("click", () => {
+      state.currentSpeedIdx = (state.currentSpeedIdx + 1) % PLAYBACK_SPEEDS.length;
+      const rate = PLAYBACK_SPEEDS[state.currentSpeedIdx];
+      lectureVideo.playbackRate = rate;
+      speedBtn.textContent = `${rate}x`;
+      scheduleControlsHide();
+    });
+
+    fsBtn.addEventListener("click", toggleFullscreen);
+    modalFullscreenBtn.addEventListener("click", toggleFullscreen);
+    closeVideoBtn.addEventListener("click", closeVideoModal);
+
+    videoTapLayer.addEventListener("click", () => {
+      if (customControls.classList.contains("controls-hidden")) {
+        scheduleControlsHide();
+      } else {
+        togglePlayPause();
+      }
+    });
+
+    playerStage.addEventListener("mousemove", () => {
+      if (!lectureVideo.classList.contains("hidden")) scheduleControlsHide();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (videoModal.classList.contains("hidden")) return;
+      if (e.key === "Escape") closeVideoModal();
+      if (lectureVideo.classList.contains("hidden")) return;
+      if (e.key === " ") {
+        e.preventDefault();
+        togglePlayPause();
+      } else if (e.key === "ArrowLeft") {
+        seekBy(-10);
+      } else if (e.key === "ArrowRight") {
+        seekBy(10);
+      }
+    });
+
+    // =========================================================
+    // 8. HIDDEN ADMIN PANEL (5-TAP TITLE OR ADMIN PASSCODE)
+    // =========================================================
+    let tapCount = 0;
+    let tapResetTimer = null;
+
+    headerBrand.addEventListener("click", () => {
+      tapCount += 1;
+      clearTimeout(tapResetTimer);
+      tapResetTimer = setTimeout(() => {
+        tapCount = 0;
+      }, 2000);
+
+      if (tapCount >= 5) {
+        tapCount = 0;
+        clearTimeout(tapResetTimer);
+        openAdminModal();
+      }
+    });
+
+    function openAdminModal() {
+      adminModalBackdrop.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      startAdminListeners();
+      renderAdminLectures();
+    }
+
+    function closeAdminModal() {
+      adminModalBackdrop.classList.add("hidden");
+      document.body.style.overflow = "";
+      if (state.passesChannel) {
+        sb.removeChannel(state.passesChannel);
+        state.passesChannel = null;
+      }
+    }
+
+    closeAdminBtn.addEventListener("click", closeAdminModal);
+    adminModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === adminModalBackdrop) closeAdminModal();
+    });
+
+    tabLecturesBtn.addEventListener("click", () => {
+      tabLecturesBtn.classList.add("active");
+      tabPassesBtn.classList.remove("active");
+      adminTabLectures.classList.remove("hidden");
+      adminTabPasses.classList.add("hidden");
+    });
+
+    tabPassesBtn.addEventListener("click", () => {
+      tabPassesBtn.classList.add("active");
+      tabLecturesBtn.classList.remove("active");
+      adminTabPasses.classList.remove("hidden");
+      adminTabLectures.classList.add("hidden");
+    });
+
+    lecSubjectSelect.addEventListener("change", () => {
+      if (lecSubjectSelect.value === "__custom__") {
+        customSubjectGroup.classList.remove("hidden");
+        lecCustomSubjectInput.required = true;
+      } else {
+        customSubjectGroup.classList.add("hidden");
+        lecCustomSubjectInput.required = false;
+      }
+    });
+
+    async function fetchPasses() {
+      const { data, error } = await sb
+        .from("vip_passes")
+        .select("code, active, bound_device_id")
+        .order("code", { ascending: true });
+
+      if (error) {
+        console.error("Passes fetch error:", error);
+        showToast("Failed to load VIP passes.");
+        return;
+      }
+      state.passes = data || [];
+      renderAdminPasses();
+    }
+
+    function startAdminListeners() {
+      startLecturesListener();
+      fetchPasses();
+
+      if (!state.passesChannel) {
+        state.passesChannel = sb
+          .channel("admin-vip-passes-sync")
+          .on(
+            "postgres_changes",
+            { event: "*", schema: "public", table: "vip_passes" },
+            () => {
+              fetchPasses();
+            }
+          )
+          .subscribe();
+      }
+    }
+
+    // Add Lecture to Supabase
+    addLectureForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = lecTitleInput.value.trim();
+      const subject =
+        lecSubjectSelect.value === "__custom__"
+          ? lecCustomSubjectInput.value.trim()
+          : lecSubjectSelect.value;
+      const chapter = lecChapterInput.value.trim();
+      const video_url = lecUrlInput.value.trim();
+
+      if (!title || !subject || !chapter || !video_url) return;
+
+      publishLectureBtn.disabled = true;
+      publishLectureBtn.textContent = "Publishing...";
+
+      try {
+        const { error } = await sb
+          .from("lectures")
+          .insert([{ title, subject, chapter, video_url }]);
+
+        if (error) throw error;
+
+        addLectureForm.reset();
+        customSubjectGroup.classList.add("hidden");
+        lecCustomSubjectInput.required = false;
+        await fetchLectures();
+        showToast("Lecture published live!");
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to publish lecture.");
+      } finally {
+        publishLectureBtn.disabled = false;
+        publishLectureBtn.textContent = "Publish Lecture Immediately";
+      }
+    });
+
+    function renderAdminLectures() {
+      adminLectureCount.textContent = state.lectures.length;
+      if (state.lectures.length === 0) {
+        adminLectureList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">No lectures published yet.</p>`;
+        return;
+      }
+
+      adminLectureList.innerHTML = state.lectures
+        .map(
+          (lec) => `
+          <div class="admin-item">
+            <div class="admin-item-info">
+              <div class="admin-item-title">${escHtml(lec.title)}</div>
+              <div class="admin-item-sub">
+                <span class="badge">${escHtml(lec.subject)}</span>
+                <span>${escHtml(lec.chapter)}</span>
+                <span>• ${escHtml(formatDate(lec.created_at))}</span>
+              </div>
+            </div>
+            <div class="admin-item-actions">
+              <button class="btn btn-danger btn-sm delete-lec-btn" type="button" data-id="${escHtml(lec.id)}">
+                Delete
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    adminLectureList.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".delete-lec-btn");
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (!confirm("Delete this lecture permanently?")) return;
+
+      btn.disabled = true;
+      try {
+        const { error } = await sb.from("lectures").delete().eq("id", id);
+        if (error) throw error;
+        await fetchLectures();
+        showToast("Lecture deleted.");
+      } catch (err) {
+        console.error(err);
+        showToast("Error deleting lecture.");
+        btn.disabled = false;
+      }
+    });
+
+    // Generate 8-character random VIP Pass
+    function createRandomPassCode(length = 8) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let result = "";
+      for (let i = 0; i < length; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return result;
+    }
+
+    generatePassBtn.addEventListener("click", async () => {
+      generatePassBtn.disabled = true;
+      try {
+        const code = createRandomPassCode(8);
+        const { error } = await sb
+          .from("vip_passes")
+          .insert([{ code, active: true, bound_device_id: "" }]);
+
+        if (error) throw error;
+
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(code).catch(() => {});
+        }
+        await fetchPasses();
+        showToast(`Pass ${code} created & copied!`);
+      } catch (err) {
+        console.error(err);
+        showToast("Failed to generate VIP Pass.");
+      } finally {
+        generatePassBtn.disabled = false;
+      }
+    });
+
+    function renderAdminPasses() {
+      adminPassCount.textContent = state.passes.length;
+      if (state.passes.length === 0) {
+        adminPassList.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">No VIP Passes generated yet.</p>`;
+        return;
+      }
+
+      adminPassList.innerHTML = state.passes
+        .map((pass) => {
+          const isActive = pass.active === true;
+          const isBound = Boolean(pass.bound_device_id);
+          return `
+            <div class="admin-item">
+              <div class="admin-item-info">
+                <div class="admin-item-title mono" style="font-size: 1rem;">${escHtml(pass.code)}</div>
+                <div class="admin-item-sub">
+                  <span class="badge ${isActive ? "badge-success" : "badge-danger"}">
+                    ${isActive ? "Active" : "Revoked"}
+                  </span>
+                  <span class="badge ${isBound ? "badge-warning" : ""}">
+                    ${isBound ? `Locked (${escHtml(pass.bound_device_id.slice(0, 8))}...)` : "Unbound"}
+                  </span>
+                </div>
+              </div>
+              <div class="admin-item-actions">
+                <button class="btn btn-secondary btn-sm copy-pass-btn" type="button" data-code="${escHtml(pass.code)}">
+                  Copy
+                </button>
+                <button class="btn ${isActive ? "btn-danger" : "btn-success"} btn-sm toggle-pass-btn" type="button" data-code="${escHtml(pass.code)}" data-active="${isActive}">
+                  ${isActive ? "Revoke" : "Activate"}
+                </button>
+                <button class="btn btn-secondary btn-sm reset-device-btn" type="button" data-code="${escHtml(pass.code)}" ${isBound ? "" : "disabled"}>
+                  Reset Device
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    adminPassList.addEventListener("click", async (e) => {
+      const copyBtn = e.target.closest(".copy-pass-btn");
+      if (copyBtn) {
+        const code = copyBtn.dataset.code;
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast(`Copied ${code}`);
+        } catch {
+          showToast(`Pass: ${code}`);
+        }
+        return;
+      }
+
+      const toggleBtn = e.target.closest(".toggle-pass-btn");
+      if (toggleBtn) {
+        const code = toggleBtn.dataset.code;
+        const currentlyActive = toggleBtn.dataset.active === "true";
+        toggleBtn.disabled = true;
+        try {
+          const { error } = await sb
+            .from("vip_passes")
+            .update({ active: !currentlyActive })
+            .eq("code", code);
+
+          if (error) throw error;
+          await fetchPasses();
+          showToast(`Pass ${code} ${currentlyActive ? "revoked" : "activated"}.`);
+        } catch (err) {
+          console.error(err);
+          showToast("Failed to update pass status.");
+        } finally {
+          toggleBtn.disabled = false;
+        }
+        return;
+      }
+
+      const resetBtn = e.target.closest(".reset-device-btn");
+      if (resetBtn) {
+        const code = resetBtn.dataset.code;
+        resetBtn.disabled = true;
+        try {
+          const { error } = await sb
+            .from("vip_passes")
+            .update({ bound_device_id: "" })
+            .eq("code", code);
+
+          if (error) throw error;
+          await fetchPasses();
+          showToast(`Device lock cleared for ${code}.`);
+        } catch (err) {
+          console.error(err);
+          showToast("Failed to reset device lock.");
+        }
+      }
+    });
+  </script>
+</body>
+</html>
